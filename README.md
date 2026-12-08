@@ -67,5 +67,15 @@ If SMTP is configured but a recipient list is empty, or Gmail rejects the login,
 - [ ] Send one test booking and one test application on the live site
 
 ## Deploying
-The app is a standard Next.js server with no host-specific features. It runs anywhere that runs Next.js 16:
-Netlify, Vercel, or any VPS with `npm run build && npm start` (Node 20.9+).
+The site is hosted on Netlify and deployed by GitHub Actions ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)):
+every push to `main` is built on GitHub and published to production. Netlify's own Git integration isn't used
+because the free plan can't build private organization repos.
+
+- **Repository secrets** (GitHub → Settings → Secrets and variables → Actions): `NETLIFY_AUTH_TOKEN`
+  (a personal access token from the Netlify account that owns the site) and `NETLIFY_SITE_ID` (the site's Project ID).
+- **Environment variables** live on Netlify (Project configuration → Environment variables), not in GitHub.
+- **After changing an environment variable**, redeploy: GitHub → Actions → Deploy to Netlify → Run workflow.
+  `NEXT_PUBLIC_SITE_URL` and `CLINICIAN_INVITE_CODE` are fixed at build time.
+- Each production deploy uses 15 Netlify credits (300 a month on the free plan), so push to `main` in batches.
+
+Outside Netlify, the app runs anywhere that runs Next.js 16, e.g. a VPS with `npm run build && npm start` (Node 20.9+).

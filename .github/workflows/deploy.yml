@@ -1,0 +1,58 @@
+# Builds the site on GitHub and deploys it to Netlify.
+#
+# Runs on every push to main, and from the "Run workflow" button
+# (Actions tab → Deploy to Netlify): use that to redeploy after changing an
+# environment variable on Netlify, e.g. CLINICIAN_INVITE_CODE or NEXT_PUBLIC_SITE_URL.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   NETLIFY_AUTH_TOKEN  a personal access token from the Netlify account that owns the site
+#   NETLIFY_SITE_ID     the site's Project ID (Netlify → Project configuration → General)
+#
+# The site's environment variables (SMTP_*, *_TO_EMAIL, CLINICIAN_INVITE_CODE, ...)
+# stay on Netlify; the Netlify CLI reads them from there during the build.
+#
+# Each successful production deploy uses 15 Netlify credits (300 a month on the free plan).
+
+name: Deploy to Netlify
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time. A newer push cancels a run still in progress, so only the
+# latest commit is deployed (and only one deploy is charged).
+concurrency:
+  group: netlify-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - name: Check Netlify secrets
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "::error::Add the NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID repository secrets (Settings → Secrets and variables → Actions), then re-run this workflow."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and deploy to production
+        run: npx --yes netlify-cli@27 deploy --build --prod --message "Commit $GITHUB_SHA"
