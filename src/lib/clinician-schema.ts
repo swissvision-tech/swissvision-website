@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { site } from "./site";
 
 export const professions = [
   "Ophthalmologist",
@@ -56,7 +57,7 @@ export const clinicianSchema = z.object({
     .min(0, "Enter a number of years")
     .max(60, "Enter a number of years"),
   currentPractice: z.string().trim().max(200).optional(),
-  cities: z.array(z.enum(["Lagos", "Abuja"])).min(1, "Choose at least one city"),
+  cities: z.array(z.enum(site.cities)).min(1, "Choose at least one city"),
   areas: z.string().trim().max(400).optional(),
   availability: z.array(z.enum(availabilityOptions)).min(1, "Choose at least one availability slot"),
   equipment: z.array(z.enum(equipmentOptions)).default([]),
@@ -65,6 +66,7 @@ export const clinicianSchema = z.object({
   about: z.string().trim().max(1500).optional(),
   confirmAccurate: z.literal("on", { error: "Please confirm your information is accurate" }),
   consentVerify: z.literal("on", { error: "We need your consent to verify your credentials" }),
+  ackNoPayment: z.literal("on", { error: "Please confirm you will not collect payment from patients" }),
 });
 
 export type ClinicianApplication = z.infer<typeof clinicianSchema>;

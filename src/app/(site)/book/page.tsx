@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { BookingForm } from "./booking-form";
-import { branches } from "@/lib/site";
+import { branches, payment } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Request an appointment",
-  description: "Request a private eye examination at your home or office in Lagos or Abuja.",
+  description: "Request a private eye examination at your home or office in Lagos, Abuja or Port Harcourt.",
 };
 
 export default function BookPage() {
@@ -30,7 +30,7 @@ export default function BookPage() {
           <div className="lg:sticky lg:top-32">
             <p className="eyebrow text-brand-deep">Prefer to speak to us?</p>
             <div className="mt-6 grid gap-6">
-              {branches.map((b) => (
+              {branches.filter((b) => b.phone).map((b) => (
                 <div key={b.name} className="border-t border-ink/10 pt-5">
                   <p className="font-display text-xl">{b.name}</p>
                   <a href={`tel:${b.tel}`} className="mt-1 inline-block text-sm font-semibold underline-offset-4 hover:underline">
@@ -38,6 +38,15 @@ export default function BookPage() {
                   </a>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-12 border border-ink/10 bg-white/60 p-6">
+              <p className="eyebrow text-brand-deep">Payment</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink/70">
+                HMO services are available. Self-pay clients receive official payment details from our team when
+                the appointment is confirmed.
+              </p>
+              <p className="mt-3 text-sm font-semibold leading-relaxed text-ink">{payment.short}</p>
             </div>
           </div>
         </aside>

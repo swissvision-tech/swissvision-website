@@ -5,8 +5,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useClientValue } from "@/lib/use-client-value";
 import { requestAppointment } from "./actions";
 import { referralSources, serviceOptions, type FormState } from "@/lib/booking-schema";
-import { site, staffRanges, timeWindows } from "@/lib/site";
-import { Consent, Field, FormSection, Group, Pills, SpamTraps, SubmitButton } from "@/components/form-ui";
+import { payment, site, staffRanges, timeWindows } from "@/lib/site";
+import { Consent, Field, FormSection, Group, PaymentNotice, Pills, SpamTraps, SubmitButton } from "@/components/form-ui";
 
 const initial: FormState = { status: "idle" };
 const serviceIds = serviceOptions.map((s) => s.id) as string[];
@@ -18,6 +18,7 @@ function lagosToday() {
 export function BookingForm() {
   const [state, action, pending] = useActionState(requestAppointment, initial);
   const [chosen, setService] = useState<string>("");
+  const [payChoice, setPayment] = useState<string>("");
   const formRef = useRef<HTMLFormElement>(null);
 
   // Browser-only values: today's date, when the form was opened, and ?service= preselection.
@@ -35,6 +36,7 @@ export function BookingForm() {
   const v = state.values ?? {};
   const e = state.errors ?? {};
   const service = chosen || v.service || preselected;
+  const paymentMethod = payChoice || v.paymentMethod || "";
 
   // After a failed submission: restore the service selection and jump to the first problem.
   useEffect(() => {
@@ -160,6 +162,39 @@ export function BookingForm() {
             <textarea id="otherService" name="otherService" rows={3} required defaultValue={v.otherService} className="field resize-none" {...err("otherService")} />
           </Field>
         )}
+
+        <Group label="How will you be paying?" name="paymentMethod" error={e.paymentMethod}>
+          <div className="flex flex-wrap gap-3">
+            {[
+              { value: "self", label: "Self-pay" },
+              { value: "hmo", label: "HMO" },
+            ].map((o) => (
+              <label key={o.value} className="pill">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={o.value}
+                  checked={paymentMethod === o.value}
+                  onChange={() => setPayment(o.value)}
+                  className="sr-only"
+                />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-ink/45">HMO services are available. We&rsquo;ll confirm your cover before the visit.</p>
+        </Group>
+
+        {paymentMethod === "hmo" && (
+          <div className="grid gap-9 sm:grid-cols-2">
+            <Field label="HMO provider" name="hmoProvider" error={e.hmoProvider}>
+              <input id="hmoProvider" name="hmoProvider" required defaultValue={v.hmoProvider} className="field" placeholder="Name of your HMO" {...err("hmoProvider")} />
+            </Field>
+            <Field label="Enrollee / membership ID" name="hmoId" optional>
+              <input id="hmoId" name="hmoId" defaultValue={v.hmoId} className="field" />
+            </Field>
+          </div>
+        )}
       </FormSection>
 
       {/* C. Appointment */}
@@ -226,11 +261,16 @@ export function BookingForm() {
 
       {/* F. Confirmation */}
       <FormSection letter="F" title="Booking confirmation">
+        <PaymentNotice howToPay={payment.howToPay} howNotToPay={payment.howNotToPay} />
         <Consent name="ackRequest" defaultChecked={v.ackRequest === "on"} error={e.ackRequest}>
           I understand that my booking is a request and will be confirmed by SwissVision.
         </Consent>
         <Consent name="consentContact" defaultChecked={v.consentContact === "on"} error={e.consentContact}>
           I consent to SwissVision contacting me regarding my appointment.
+        </Consent>
+        <Consent name="ackPayment" defaultChecked={v.ackPayment === "on"} error={e.ackPayment}>
+          I understand that payment is made only to SwissVision through the official details sent by the team, and
+          not to the visiting clinician.
         </Consent>
         <p className="text-xs leading-relaxed text-ink/45">
           Your information is used only to arrange and provide your care. See our{" "}
@@ -260,6 +300,10 @@ function Success({ reference }: { reference?: string }) {
       <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/70">
         Your appointment request is with our team. We will contact you shortly by your preferred method to
         confirm the date and time. A copy of your request has been sent to your email.
+      </p>
+      <p className="mt-6 max-w-lg border-l-2 border-brand pl-4 text-sm leading-relaxed text-ink/70">
+        <strong className="font-semibold text-ink">About payment:</strong> our team will send official payment
+        details when confirming your appointment. {payment.short}
       </p>
       {reference && (
         <p className="mt-10 text-sm text-ink/55">

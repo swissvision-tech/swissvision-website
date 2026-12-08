@@ -168,6 +168,10 @@ export function ClinicianForm() {
           I consent to SwissVision verifying my credentials with the relevant registration body and contacting
           me about this application.
         </Consent>
+        <Consent name="ackNoPayment" defaultChecked={v.ackNoPayment === "on"} error={e.ackNoPayment}>
+          I understand that all patient payments are made directly to SwissVision. I will not request or accept
+          cash, transfers or any other payment from patients or their families.
+        </Consent>
         <div>
           <SubmitButton pending={pending}>Submit application</SubmitButton>
         </div>

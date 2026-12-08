@@ -18,11 +18,11 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | Private eye care in Lagos & Abuja`,
+    default: `${site.name} | Private eye care in Lagos, Abuja & Port Harcourt`,
     template: `%s | ${site.name}`,
   },
   description:
-    "Private, comprehensive eye examinations at your home or office in Lagos and Abuja, by SwissVision Eye Clinic. Request an appointment online.",
+    "Private, comprehensive eye examinations at your home or office in Lagos, Abuja and Port Harcourt, by SwissVision Eye Clinic. HMO services available. Request an appointment online.",
   openGraph: {
     type: "website",
     siteName: site.name,

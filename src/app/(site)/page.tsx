@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Photo } from "@/components/photo";
-import { branches, services, site } from "@/lib/site";
+import { branches, citiesText, payment, services, site } from "@/lib/site";
 
 export default function HomePage() {
   return (
@@ -9,6 +9,7 @@ export default function HomePage() {
       <Statement />
       <Services />
       <Experience />
+      <PaymentAndHmo />
       <Eyewear />
       <Corporate />
       <Locations />
@@ -27,7 +28,9 @@ function Hero() {
       />
       <div className="container-lux relative grid items-center gap-14 pb-20 pt-16 md:pb-28 md:pt-24 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <p className="eyebrow rise text-brand-soft">{site.parent} · Lagos &amp; Abuja</p>
+          <p className="eyebrow rise text-brand-soft">
+            {site.parent} · {site.cities.join(" · ")}
+          </p>
           <h1 className="display rise rise-2 mt-8 text-[3.2rem] sm:text-[4.4rem] lg:text-[5.6rem]">
             Clinical eye care,
             <br />
@@ -48,8 +51,8 @@ function Hero() {
           <dl className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-white/10 pt-8">
             {[
               ["Home & office", "Visits"],
-              ["Lagos · Abuja", "Coverage"],
-              ["By appointment", "Only"],
+              ["Three cities", site.cities.join(" · ")],
+              ["HMO services", "Available"],
             ].map(([a, b]) => (
               <div key={a}>
                 <dt className="font-display text-lg sm:text-2xl">{a}</dt>
@@ -128,15 +131,19 @@ const steps = [
   },
   {
     title: "Confirmation",
-    body: "Our team calls or messages you on WhatsApp to confirm the time, the address and any special requirements.",
+    body: "Our team calls or messages you on WhatsApp to confirm the time and address, and sends you SwissVision's official payment details.",
   },
   {
     title: "The visit",
-    body: "Your clinician arrives on time with portable diagnostic equipment and carries out a full, unhurried examination.",
+    body: "Your clinician arrives on time with portable diagnostic equipment, carries out a full, unhurried examination and explains your findings and prescription.",
+  },
+  {
+    title: "Dispatch or pick up",
+    body: "Your prescription eyewear can be dispatched to your home or office, or you can pick it up from one of our branches at a time convenient for you.",
   },
   {
     title: "Aftercare",
-    body: "You receive your findings, your prescription and our recommendations, plus follow-up whenever you need it.",
+    body: "A follow-up call or message to check how you're settling into your new lenses, answer any questions and let you know when your next eye check is due.",
   },
 ];
 
@@ -150,7 +157,7 @@ function Experience() {
           </div>
         </div>
         <div className="lg:col-span-6 lg:col-start-7">
-          <SectionHeading eyebrow="The visit" title="Four simple steps." />
+          <SectionHeading eyebrow="The visit" title="Five simple steps." />
           <ol className="mt-14">
             {steps.map((s, i) => (
               <li key={s.title} className="grid grid-cols-[4rem_1fr] border-t border-ink/10 py-9">
@@ -171,6 +178,37 @@ function Experience() {
   );
 }
 
+function PaymentAndHmo() {
+  return (
+    <section id="payment" className="scroll-mt-20 bg-sand/60 py-24 md:py-28">
+      <div className="container-lux grid gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <SectionHeading eyebrow="Payment & HMO" title="Simple, secure payment." />
+        </div>
+        <div className="grid gap-px bg-ink/10 sm:grid-cols-2 lg:col-span-8">
+          <div className="bg-ivory p-10">
+            <p className="eyebrow text-brand-deep">HMO services available</p>
+            <p className="mt-4 font-display text-2xl leading-snug">Use your health insurance cover.</p>
+            <p className="mt-4 leading-relaxed text-ink/65">
+              Tell us your HMO provider when you book. We&rsquo;ll confirm your cover before the visit, so there are
+              no surprises on the day.
+            </p>
+          </div>
+          <div className="bg-ivory p-10">
+            <p className="eyebrow text-brand-deep">Pay SwissVision only</p>
+            <p className="mt-4 font-display text-2xl leading-snug">Never pay the visiting clinician.</p>
+            <p className="mt-4 leading-relaxed text-ink/65">
+              Official payment details are sent by our team when your appointment is confirmed. Only pay into an
+              account in the name of {payment.accountName}. If anyone asks you to pay them directly, please
+              call us first.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Eyewear() {
   return (
     <section className="bg-ink-2 text-ivory">
@@ -182,8 +220,9 @@ function Eyewear() {
             Finish with eyewear <em className="text-brand-soft">worthy of you.</em>
           </h2>
           <p className="mt-6 max-w-md leading-relaxed text-ivory/65">
-            Your prescription goes directly to SwissGlasses, our eyewear house in Lekki and Abuja. Choose from
-            authentic designer frames with precision lens fitting and delivery to your door.
+            We have gone the extra mile to put together various authentic brands to suit your style. SwissGlasses
+            houses authentic eyewear brands. Your lenses are fitted into optical frames and delivery can be made at
+            your doorstep.
           </p>
           <a
             href="https://www.swissglasses.com.ng"
@@ -238,29 +277,39 @@ function Locations() {
   return (
     <section id="locations" className="scroll-mt-20 bg-sand/60 py-24 md:py-32">
       <div className="container-lux">
-        <SectionHeading eyebrow="Where we are" title="Lagos and Abuja." />
+        <SectionHeading eyebrow="Where we are" title={`${citiesText}.`} />
         <p className="mt-6 max-w-xl leading-relaxed text-ink/65">
-          Home and office visits are run from our branches below, and you are always welcome to visit them in
-          person.
+          Home and office visits are run from our locations below. Where a branch address is listed, you are
+          always welcome to visit in person.
         </p>
-        <div className="mt-14 grid gap-px bg-ink/10 md:grid-cols-2">
+        <div className="mt-14 grid gap-px bg-ink/10 md:grid-cols-3">
           {branches.map((b) => (
-            <div key={b.name} className="bg-ivory p-10">
+            <div key={b.name} className="flex flex-col bg-ivory p-8 lg:p-10">
               <p className="eyebrow text-brand-deep">{b.city}</p>
               <h3 className="mt-4 font-display text-3xl">{b.name}</h3>
-              <p className="mt-4 max-w-sm leading-relaxed text-ink/65">{b.address}</p>
-              <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-                <a href={`tel:${b.tel}`} className="font-semibold underline-offset-8 hover:underline">
-                  {b.phone}
-                </a>
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="text-ink/60 underline-offset-8 hover:text-ink hover:underline"
-                >
-                  Directions
-                </a>
+              <p className="mt-4 max-w-sm leading-relaxed text-ink/65">
+                {b.address || "Home and office visits across the city, by appointment."}
+              </p>
+              <div className="mt-auto flex flex-wrap gap-x-8 gap-y-3 pt-8 text-sm">
+                {b.phone && (
+                  <a href={`tel:${b.tel}`} className="font-semibold underline-offset-8 hover:underline">
+                    {b.phone}
+                  </a>
+                )}
+                {b.address ? (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-ink/60 underline-offset-8 hover:text-ink hover:underline"
+                  >
+                    Directions
+                  </a>
+                ) : (
+                  <Link href={`/book`} className="font-semibold underline-offset-8 hover:underline">
+                    Book a visit
+                  </Link>
+                )}
               </div>
             </div>
           ))}
@@ -273,7 +322,15 @@ function Locations() {
 const faqs = [
   {
     q: "Which areas do you cover?",
-    a: "We visit homes and offices across Lagos and Abuja. Tell us your address when you book and we will confirm availability.",
+    a: `We visit homes and offices across ${citiesText}. Tell us your address when you book and we will confirm availability.`,
+  },
+  {
+    q: "Do you accept HMOs?",
+    a: "Yes, HMO services are available. Choose HMO when you book and tell us your provider, and we will confirm your cover before the visit.",
+  },
+  {
+    q: "How do I pay?",
+    a: `${payment.howToPay} ${payment.howNotToPay}`,
   },
   {
     q: "Is a home examination as thorough as one in the clinic?",
@@ -289,7 +346,7 @@ const faqs = [
   },
   {
     q: "How do I get new glasses after the visit?",
-    a: "Your prescription can be filled by SwissGlasses, with designer frames, precision lens fitting and delivery.",
+    a: "Your prescription can be filled by SwissGlasses, with designer frames and precision lens fitting. We can dispatch your eyewear to you, or you can pick it up from a branch at a time that suits you.",
   },
 ];
 

@@ -91,7 +91,7 @@ export async function submitApplication(_prev: FormState, formData: FormData): P
           ],
           ["About", [["Notes", a.about]]],
         ]) +
-          `<p style="font:13px/1.6 Arial,sans-serif;color:#8a8578;margin-top:24px">CV and licence are attached. Please verify registration with the relevant board before onboarding.</p>`,
+          `<p style="font:13px/1.6 Arial,sans-serif;color:#8a8578;margin-top:24px">CV and licence are attached. Please verify registration with the relevant board before onboarding. The applicant has confirmed they will not collect payment from patients.</p>`,
       ),
     });
   } catch (err) {

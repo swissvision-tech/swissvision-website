@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { staffRanges, timeWindows } from "./site";
+import { site, staffRanges, timeWindows } from "./site";
 
 export const serviceOptions = [
   { id: "home-exam", label: "Comprehensive Eye Examination at Home or Office" },
@@ -49,6 +49,9 @@ export const bookingSchema = z
     companyName: z.string().trim().max(160).optional(),
     staffCount: z.string().trim().optional(),
     otherService: z.string().trim().max(500).optional(),
+    paymentMethod: z.enum(["self", "hmo"], { error: "How will you be paying?" }),
+    hmoProvider: z.string().trim().max(120).optional(),
+    hmoId: z.string().trim().max(60).optional(),
 
     // C. Appointment
     preferredDate: isoDate,
@@ -57,7 +60,7 @@ export const bookingSchema = z
     firstVisit: yesNo,
 
     // D. Location
-    city: z.enum(["Lagos", "Abuja"], { error: "Please choose a city" }),
+    city: z.enum(site.cities, { error: "Please choose a city" }),
     address: req("Please enter the full address").max(400),
     landmark: req("Please enter the estate or a nearby landmark").max(200),
     accessNotes: z.string().trim().max(400).optional(),
@@ -71,6 +74,7 @@ export const bookingSchema = z
     // F. Confirmation
     ackRequest: z.literal("on", { error: "Please confirm you understand this is a request" }),
     consentContact: z.literal("on", { error: "We need your consent to contact you about the appointment" }),
+    ackPayment: z.literal("on", { error: "Please confirm you understand how payment works" }),
   });
 
 /**
@@ -98,6 +102,7 @@ export function crossFieldErrors(d: Record<string, string | undefined>): Record<
       out.staffCount = "Please choose an approximate staff number";
   }
   if (d.service === "other" && !d.otherService?.trim()) out.otherService = "Please tell us what you need";
+  if (d.paymentMethod === "hmo" && !d.hmoProvider?.trim()) out.hmoProvider = "Please tell us your HMO provider";
   return out;
 }
 

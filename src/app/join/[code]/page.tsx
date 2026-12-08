@@ -53,7 +53,7 @@ export default async function ClinicianNetworkPage({ params }: PageProps<"/join/
               </h1>
               <p className="rise rise-3 mt-6 max-w-xl text-lg leading-relaxed text-ivory/65">
                 You have been invited to join the clinicians who carry out SwissVision home and office eye
-                examinations in Lagos and Abuja. Choose your hours and your areas, and we handle the bookings.
+                examinations in Lagos, Abuja and Port Harcourt. Choose your hours and your areas, and we handle the bookings.
               </p>
               <ul className="mt-10 grid max-w-xl gap-3 text-ivory/80 sm:grid-cols-2">
                 {["Flexible, sessional work", "A discerning client base", "Bookings and logistics handled for you", "The backing of an established clinic"].map((t) => (
@@ -72,6 +72,13 @@ export default async function ClinicianNetworkPage({ params }: PageProps<"/join/
 
         <section className="container-lux py-20">
           <div className="max-w-5xl">
+            <div className="mb-16 border-l-2 border-brand bg-white/60 px-6 py-5">
+              <p className="eyebrow text-brand-deep">How payment works</p>
+              <p className="mt-3 max-w-3xl leading-relaxed text-ink/75">
+                Patients pay SwissVision directly and never pay the visiting clinician. Your fees are paid to you by
+                SwissVision. Clinicians must not request or accept cash or transfers from patients.
+              </p>
+            </div>
             <ClinicianForm />
           </div>
         </section>

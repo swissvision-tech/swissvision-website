@@ -120,18 +120,51 @@ export function Consent({
   children: ReactNode;
 }) {
   return (
-    <div data-field={name}>
-      <label className="flex cursor-pointer items-start gap-4">
+    <div data-field={name} className="group/consent">
+      <label className="group flex cursor-pointer items-start gap-4">
         <input
           type="checkbox"
           name={name}
           defaultChecked={defaultChecked}
-          aria-invalid={!!error}
-          className="mt-1 h-5 w-5 shrink-0 cursor-pointer appearance-none border border-ink/40 bg-white transition-colors checked:border-ink checked:bg-ink checked:bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22><path d=%22M5 10.5l3 3 7-7%22 fill=%22none%22 stroke=%22%23f7f3ec%22 stroke-width=%221.6%22/></svg>')] checked:bg-center"
+          aria-invalid={!!error || undefined}
+          aria-describedby={error ? `${name}-error` : undefined}
+          className="peer sr-only"
         />
+        {/* Visible box: reacts to the real (visually hidden) checkbox above */}
+        <span
+          aria-hidden
+          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border bg-white text-transparent transition-colors duration-200 group-hover:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-ivory peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand ${
+            error ? "border-red-700" : "border-ink/40"
+          }`}
+        >
+          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none">
+            <path d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+          </svg>
+        </span>
         <span className="leading-relaxed text-ink/80">{children}</span>
       </label>
-      <FieldError name={name} error={error} />
+      {/* Hide the message as soon as the box is ticked */}
+      {error && (
+        <p id={`${name}-error`} role="alert" className="mt-2 text-sm text-red-800 group-has-[:checked]/consent:hidden">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Payment guidance: who to pay and who not to pay. No account numbers, by design. */
+export function PaymentNotice({ howToPay, howNotToPay }: { howToPay: string; howNotToPay: string }) {
+  return (
+    <div className="grid gap-px bg-ink/10 sm:grid-cols-2">
+      <div className="bg-white/70 p-6">
+        <p className="eyebrow text-brand-deep">How to pay</p>
+        <p className="mt-3 text-sm leading-relaxed text-ink/75">{howToPay}</p>
+      </div>
+      <div className="bg-white/70 p-6">
+        <p className="eyebrow text-red-800">Please don&rsquo;t</p>
+        <p className="mt-3 text-sm leading-relaxed text-ink/75">{howNotToPay}</p>
+      </div>
     </div>
   );
 }
