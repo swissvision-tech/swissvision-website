@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SwissVision Home Optical Services
 
-## Getting Started
+Booking site for SwissVision's private home and office eye care service in Lagos and Abuja.
+Built with Next.js 16 (App Router, Server Actions) and Tailwind CSS v4.
 
-First, run the development server:
+## Pages
+
+| URL | What it is |
+|---|---|
+| `/` | Home page: services, how the visit works, eyewear, corporate, locations, FAQ |
+| `/book` | Appointment request form (`/book?service=family` etc. preselects a service) |
+| `/privacy` | Privacy notice (template wording, so have it reviewed) |
+| `/join/<CLINICIAN_INVITE_CODE>` | **Invite-only** clinician registration. Not linked anywhere, not in the sitemap, and marked `noindex` |
+
+### The hidden clinician page
+- Doctors receive the link `https://<your-domain>/join/<CLINICIAN_INVITE_CODE>`.
+- Any other code returns a normal 404 (checked in `src/app/join/[code]/page.tsx`).
+- The server action checks the code again, so the form can't be submitted without it.
+- **To revoke all old links**, change `CLINICIAN_INVITE_CODE` and redeploy.
+- The page asks for credentials, registration body (MDCN / ODORBN / NMCN), coverage and availability, portable equipment, plus CV and licence uploads (2 MB each). Uploads are emailed as attachments.
+
+## What happens when someone submits
+1. Every field is validated on the server (`src/lib/booking-schema.ts`, `src/lib/clinician-schema.ts`).
+2. The clinic gets a formatted email with all the details. **Reply-To** is set to the client, so staff can just hit reply.
+3. The client gets a branded "we've received your request" email with a reference number (e.g. `SVH-7K3Q9P`).
+4. Optionally, every submission is also POSTed as JSON to `SUBMISSIONS_WEBHOOK_URL`, for example a Google Apps Script that appends rows to a Google Sheet.
+
+Spam protection: a hidden honeypot field and a minimum time to fill the form.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill it in
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `SMTP_USER` / `SMTP_PASS`, emails are not sent. Submissions are printed to the server log instead, which is fine for local development.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Email (Nodemailer via Gmail)
+Emails are sent over SMTP with Nodemailer (`src/lib/notify.ts`). It is set up for Gmail for now:
+1. Sign in to the Gmail account that will send the emails and turn on **2-Step Verification**.
+2. Create an **App Password** at https://myaccount.google.com/apppasswords. Your normal Gmail password will not work.
+3. Set `SMTP_USER` (the Gmail address), `SMTP_PASS` (the 16-character app password), `BOOKINGS_TO_EMAIL` and `CLINICIANS_TO_EMAIL`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Things to know about Gmail:
+- Emails always come **from** the Gmail address. `EMAIL_FROM` can only change the display name.
+- Gmail allows about 500 emails a day. Each booking sends 2.
+- **Moving to a domain mailbox later** (Zoho, Google Workspace, etc.): change `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASS`. No code changes are needed. Port 465 uses TLS; 587 uses STARTTLS.
 
-## Learn More
+If SMTP is configured but a recipient list is empty, or Gmail rejects the login, the visitor sees an error and can try again. Bookings are never silently lost.
 
-To learn more about Next.js, take a look at the following resources:
+## Editing content
+- **Phone numbers, addresses, email, WhatsApp number, services, time windows:** `src/lib/site.ts`
+  - Set `whatsapp` (e.g. `"2348034452070"`) to show a "Message us on WhatsApp" button after booking.
+- **Home page copy:** `src/app/(site)/page.tsx`
+- **Photos:** see [IMAGE_PROMPTS.md](IMAGE_PROMPTS.md). Drop files into `public/images/`.
+- **Logo:** `public/brand/` holds transparent versions cut from the supplied JPEG. A vector logo (SVG/AI/PDF) from the client would look sharper.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Before launch
+- [ ] Confirm the phone numbers, addresses and email in `src/lib/site.ts` (taken from swissglasses.com.ng)
+- [ ] Add the WhatsApp business number
+- [ ] Have the client approve the home page copy and FAQ answers
+- [ ] Have the privacy notice reviewed (it collects health information, covered by the NDPA 2023)
+- [ ] Add photos
+- [ ] Set all environment variables on the host (Gmail app password, recipients, a long random `CLINICIAN_INVITE_CODE`)
+- [ ] Send one test booking and one test application on the live site
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploying
+The app is a standard Next.js server with no host-specific features. It runs anywhere that runs Next.js 16:
+Netlify, Vercel, or any VPS with `npm run build && npm start` (Node 20.9+).

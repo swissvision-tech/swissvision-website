@@ -1,0 +1,18 @@
+# Netlify configuration for the SwissVision Home Optical site.
+#
+# Netlify detects Next.js and builds it with its Next.js runtime:
+#   - static pages and /public files are served from Netlify's CDN
+#   - server actions (booking + clinician forms) and the /join/<code> check run as Netlify Functions
+#
+# Environment variables (SMTP_*, *_TO_EMAIL, CLINICIAN_INVITE_CODE, NEXT_PUBLIC_SITE_URL, ...)
+# are NOT read from .env.local on Netlify. Set them in:
+#   Site configuration → Environment variables
+# See .env.example for the full list.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next.js 16 needs Node 20.9+.
+  NODE_VERSION = "22"
