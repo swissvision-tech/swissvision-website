@@ -1,5 +1,5 @@
 
-Business details
+Business details 
 - web/src/lib/site.ts: the new email, Port Harcourt (city and location card), and all the payment wording kept in one place.
 
 Home page
