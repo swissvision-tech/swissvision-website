@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Photo } from "@/components/photo";
-import { branches, citiesText, payment, services, site } from "@/lib/site";
+import { branches, citiesText, services, site } from "@/lib/site";
 
 export default function HomePage() {
   return (
@@ -190,8 +190,8 @@ function PaymentAndHmo() {
             <p className="eyebrow text-brand-deep">HMO services available</p>
             <p className="mt-4 font-display text-2xl leading-snug">Use your health insurance cover.</p>
             <p className="mt-4 leading-relaxed text-ink/65">
-              Tell us your HMO provider when you book. We&rsquo;ll confirm your cover before the visit, so there are
-              no surprises on the day.
+              Tell us about your insurance provider and we will let you know if we offer services to their
+              enrollees. All HMO services will be provided after validity has been confirmed.
             </p>
           </div>
         </div>
@@ -321,7 +321,7 @@ const faqs = [
   },
   {
     q: "How do I pay?",
-    a: `${payment.howToPay} ${payment.howNotToPay}`,
+    a: "All payments should be made through our official clinic account. Any payment through an individual will not be acknowledged.",
   },
   {
     q: "Is a home examination as thorough as one in the clinic?",

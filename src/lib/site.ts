@@ -10,7 +10,7 @@ export const site = {
   // Netlify sets URL (the site's main address) at build time, used if NEXT_PUBLIC_SITE_URL is not set.
   url: process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000",
   email: "swissvisionathome@gmail.com",
-  /** International format, digits only, e.g. "2348034452070". Leave empty to hide WhatsApp buttons. */
+  /** International format, digits only, e.g. "2347079740000". Leave empty to hide WhatsApp buttons. */
   whatsapp: "",
   cities: ["Lagos", "Abuja", "Port Harcourt"] as const,
 };
@@ -46,23 +46,23 @@ export const branches: Branch[] = [
     name: "SwissGlasses Lekki",
     city: "Lagos",
     address: "Tyto Pagoda Mall, 31b Admiralty Way, opp. Brasas Place, Lekki, Lagos",
-    phone: "0913 844 8777",
-    tel: "+2349138448777",
+    phone: "0707 974 0000",
+    tel: "+2347079740000",
   },
   {
     name: "SwissGlasses Abuja",
     city: "Abuja",
     address: "3rd Floor, Hmedix Complex, 95 Yakubu Gowon Crescent, Asokoro (beside EcoBank), Abuja",
-    phone: "0803 445 2070",
-    tel: "+2348034452070",
+    phone: "0707 974 0000",
+    tel: "+2347079740000",
   },
   {
-    // TODO: add the Port Harcourt address and phone number when the client provides them.
+    // TODO: add the Port Harcourt address when the client provides it.
     name: "SwissVision Port Harcourt",
     city: "Port Harcourt",
     address: "",
-    phone: "",
-    tel: "",
+    phone: "0707 974 0000",
+    tel: "+2347079740000",
   },
 ];
 

@@ -52,7 +52,7 @@ If SMTP is configured but a recipient list is empty, or Gmail rejects the login,
 
 ## Editing content
 - **Phone numbers, addresses, email, WhatsApp number, services, time windows:** `src/lib/site.ts`
-  - Set `whatsapp` (e.g. `"2348034452070"`) to show a "Message us on WhatsApp" button after booking.
+  - Set `whatsapp` (e.g. `"2347079740000"`) to show a "Message us on WhatsApp" button after booking.
 - **Home page copy:** `src/app/(site)/page.tsx`
 - **Photos:** see [IMAGE_PROMPTS.md](IMAGE_PROMPTS.md). Drop files into `public/images/`.
 - **Logo:** `public/brand/` holds transparent versions cut from the supplied JPEG. A vector logo (SVG/AI/PDF) from the client would look sharper.
