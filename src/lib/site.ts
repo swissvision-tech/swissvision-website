@@ -26,10 +26,8 @@ export const citiesText = `${site.cities.slice(0, -1).join(", ")} and ${site.cit
 export const payment = {
   accountName: "SwissVision Eye Clinic",
   short: "Payment is made only to SwissVision, never to the visiting clinician.",
-  howToPay:
-    "When our team confirms your appointment, they will send you our official payment details from SwissVision's phone line or email. You can pay by bank transfer to an account in the name of SwissVision Eye Clinic, or use your HMO cover where applicable.",
-  howNotToPay:
-    "Please do not pay in cash or by transfer to a personal account, and never pay into an account that isn't in SwissVision's name. If anyone asks you to, please call us before paying.",
+  howToPay: "All payments should be made through our official clinic account.",
+  howNotToPay: "Any payment through an individual will not be acknowledged.",
 };
 
 export type Branch = {

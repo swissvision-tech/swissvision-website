@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Photo } from "@/components/photo";
-import { branches, citiesText, services, site } from "@/lib/site";
+import { branches, citiesText, payment, services, site } from "@/lib/site";
 
 export default function HomePage() {
   return (
@@ -321,7 +321,7 @@ const faqs = [
   },
   {
     q: "How do I pay?",
-    a: "All payments should be made through our official clinic account. Any payment through an individual will not be acknowledged.",
+    a: `${payment.howToPay} ${payment.howNotToPay}`,
   },
   {
     q: "Is a home examination as thorough as one in the clinic?",
