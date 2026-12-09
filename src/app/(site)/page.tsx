@@ -185,22 +185,13 @@ function PaymentAndHmo() {
         <div className="lg:col-span-4">
           <SectionHeading eyebrow="Payment & HMO" title="Simple, secure payment." />
         </div>
-        <div className="grid gap-px bg-ink/10 sm:grid-cols-2 lg:col-span-8">
+        <div className="lg:col-span-8">
           <div className="bg-ivory p-10">
             <p className="eyebrow text-brand-deep">HMO services available</p>
             <p className="mt-4 font-display text-2xl leading-snug">Use your health insurance cover.</p>
             <p className="mt-4 leading-relaxed text-ink/65">
               Tell us your HMO provider when you book. We&rsquo;ll confirm your cover before the visit, so there are
               no surprises on the day.
-            </p>
-          </div>
-          <div className="bg-ivory p-10">
-            <p className="eyebrow text-brand-deep">Pay SwissVision only</p>
-            <p className="mt-4 font-display text-2xl leading-snug">Never pay the visiting clinician.</p>
-            <p className="mt-4 leading-relaxed text-ink/65">
-              Official payment details are sent by our team when your appointment is confirmed. Only pay into an
-              account in the name of {payment.accountName}. If anyone asks you to pay them directly, please
-              call us first.
             </p>
           </div>
         </div>
@@ -346,7 +337,7 @@ const faqs = [
   },
   {
     q: "How do I get new glasses after the visit?",
-    a: "Your prescription can be filled by SwissGlasses, with designer frames and precision lens fitting. We can dispatch your eyewear to you, or you can pick it up from a branch at a time that suits you.",
+    a: "Your prescription can be fitted by SwissGlasses, with designer frames and precision lens fitting. We can dispatch your eyewear to you, or you can pick it up from a branch at a time that suits you.",
   },
 ];
 

@@ -29,7 +29,7 @@ export const payment = {
   howToPay:
     "When our team confirms your appointment, they will send you our official payment details from SwissVision's phone line or email. You can pay by bank transfer to an account in the name of SwissVision Eye Clinic, or use your HMO cover where applicable.",
   howNotToPay:
-    "Please do not pay the visiting clinician in cash or by transfer to a personal account, and never pay into an account that isn't in SwissVision's name. If anyone asks you to, please call us before paying.",
+    "Please do not pay in cash or by transfer to a personal account, and never pay into an account that isn't in SwissVision's name. If anyone asks you to, please call us before paying.",
 };
 
 export type Branch = {
