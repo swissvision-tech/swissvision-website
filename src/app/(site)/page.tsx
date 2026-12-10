@@ -228,7 +228,7 @@ function Eyewear() {
     </section>
   );
 }
-
+ 
 function Corporate() {
   return (
     <section id="corporate" className="scroll-mt-20 py-24 md:py-32">
