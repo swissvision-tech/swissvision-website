@@ -17,7 +17,14 @@ Built with Next.js 16 (App Router, Server Actions) and Tailwind CSS v4.
 - Any other code returns a normal 404 (checked in `src/app/join/[code]/page.tsx`).
 - The server action checks the code again, so the form can't be submitted without it.
 - **To revoke all old links**, change `CLINICIAN_INVITE_CODE` and redeploy.
-- The page asks for credentials, registration body (MDCN / ODORBN / NMCN), coverage and availability, portable equipment, plus CV and licence uploads (2 MB each). Uploads are emailed as attachments.
+- The page is the Home Eye Care Practitioner Application & Onboarding form: personal details and emergency contact, qualifications and licence, clinical competence, equipment, availability and coverage, professional conduct, commercial terms, documents and a signed declaration. Questions and options live in `src/lib/clinician-schema.ts`.
+- Documents (licence, CV, proof of identity, references, equipment photos) are uploaded from the applicant's browser **straight to Cloudinary**, so they never pass through Netlify. Files can be up to 10 MB each; large photos are resized in the browser first. The application email contains a private, signed link to each document.
+
+### Document storage (Cloudinary)
+1. Create a Cloudinary account and copy the **Cloud name**, **API key** and **API secret** (Settings → API Keys) into `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`.
+2. In Cloudinary, go to **Settings → Security** and turn on **"Allow delivery of PDF and ZIP files"**. New accounts block PDF links until you do, so staff would not be able to open PDF licences and CVs.
+3. Files are saved under `swissvision/practitioner-applications/` and tagged `practitioner-application`. They are stored as *authenticated* assets: not public, and viewable only through the signed links in the application email. Treat those emails as confidential, because anyone holding a link can open that document.
+4. How it works: when the applicant submits, the site checks the invite code and signs one upload per file (fixed name, allowed file types only); the browser uploads to Cloudinary; the server then checks Cloudinary's signature on every upload before accepting the application.
 
 ## What happens when someone submits
 1. Every field is validated on the server (`src/lib/booking-schema.ts`, `src/lib/clinician-schema.ts`).
@@ -63,7 +70,8 @@ If SMTP is configured but a recipient list is empty, or Gmail rejects the login,
 - [ ] Have the client approve the home page copy and FAQ answers
 - [ ] Have the privacy notice reviewed (it collects health information, covered by the NDPA 2023)
 - [ ] Add photos
-- [ ] Set all environment variables on the host (Gmail app password, recipients, a long random `CLINICIAN_INVITE_CODE`)
+- [ ] Set all environment variables on the host (Gmail app password, recipients, Cloudinary keys, a long random `CLINICIAN_INVITE_CODE`)
+- [ ] In Cloudinary, allow delivery of PDF files (Settings → Security)
 - [ ] Send one test booking and one test application on the live site
 
 ## Deploying

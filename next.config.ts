@@ -7,12 +7,6 @@ const inviteCodePattern = inviteCode.replace(/[(){}[\]|\\^.:*+\-?$]/g, "\\$&");
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: {
-    serverActions: {
-      // Clinician applications carry a CV and licence (max 2 MB each).
-      bodySizeLimit: "5mb",
-    },
-  },
   turbopack: {
     rules: {
       "*.css": {

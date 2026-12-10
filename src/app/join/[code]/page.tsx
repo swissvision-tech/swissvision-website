@@ -11,7 +11,7 @@ import { site } from "@/lib/site";
  * Reachable only at /join/<CLINICIAN_INVITE_CODE>; any other code is a 404.
  */
 export const metadata: Metadata = {
-  title: "Clinician network",
+  title: "Practitioner application",
   robots: { index: false, follow: false, nocache: true },
 };
 
@@ -47,22 +47,18 @@ export default async function ClinicianNetworkPage({ params }: PageProps<"/join/
         <section className="bg-ink text-ivory">
           <div className="container-lux grid items-end gap-14 pb-20 pt-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="eyebrow rise text-brand-soft">{site.parent} · Clinician network</p>
+              <p className="eyebrow rise text-brand-soft">Home Eye Care Practitioner Application &amp; Onboarding</p>
               <h1 className="display rise rise-2 mt-6 text-5xl sm:text-6xl md:text-7xl">
-                Practise on <em className="text-brand-soft">your terms.</em>
+                Welcome to SwissVision <em className="text-brand-soft">Home Eye Care.</em>
               </h1>
               <p className="rise rise-3 mt-6 max-w-xl text-lg leading-relaxed text-ivory/65">
-                You have been invited to join the clinicians who carry out SwissVision home and office eye
-                examinations in Lagos, Abuja and Port Harcourt. Choose your hours and your areas, and we handle the bookings.
+                We are building a network of competent, professional and patient-centred eye care practitioners to
+                deliver quality vision care within the comfort of clients&rsquo; homes and offices.
               </p>
-              <ul className="mt-10 grid max-w-xl gap-3 text-ivory/80 sm:grid-cols-2">
-                {["Flexible, sessional work", "A discerning client base", "Bookings and logistics handled for you", "The backing of an established clinic"].map((t) => (
-                  <li key={t} className="flex items-start gap-3 text-sm">
-                    <span className="mt-2 h-px w-5 shrink-0 bg-brand" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
+              <p className="rise rise-3 mt-4 max-w-xl leading-relaxed text-ivory/50">
+                Please complete this form accurately. Information provided will be used for professional screening,
+                credential verification, service allocation and operational onboarding.
+              </p>
             </div>
             <div className="lg:col-span-4 lg:col-start-9">
               <Photo slot="clinician-hero" priority sizes="(min-width: 1024px) 33vw, 100vw" />
@@ -85,8 +81,11 @@ export default async function ClinicianNetworkPage({ params }: PageProps<"/join/
       </main>
 
       <footer className="border-t border-ink/10">
-        <div className="container-lux py-8 text-xs text-ink/45">
-          {site.name} · a service of {site.parent}. This page is confidential; please do not share the link.
+        <div className="container-lux flex flex-col justify-between gap-3 py-8 text-xs text-ink/45 sm:flex-row">
+          <p>
+            {site.name} · a service of {site.parent}. This page is confidential; please do not share the link.
+          </p>
+          <p className="font-display text-base italic text-ink/60">Your Vision. Our Priority.</p>
         </div>
       </footer>
     </>
