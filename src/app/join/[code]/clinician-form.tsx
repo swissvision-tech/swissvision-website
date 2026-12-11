@@ -331,7 +331,7 @@ export function ClinicianForm() {
           standards, patient privacy policies and operational procedures if onboarded.
         </Consent>
         <Consent name="ackNoPayment" defaultChecked={v.ackNoPayment === "on"} error={e.ackNoPayment}>
-          I understand that all patient payments are made directly to SwissVision. I will not request or accept cash,
+          I understand that all patient payments are made only to SwissVision designated accounts. I will not request or accept cash,
           transfers or any other payment from patients or their families.
         </Consent>
         <div className="grid gap-9 sm:grid-cols-2">

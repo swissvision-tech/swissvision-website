@@ -8,28 +8,65 @@ type Attachment = { filename: string; content: Buffer };
  * SMTP via Nodemailer. Defaults suit Gmail (smtp.gmail.com:465 with an App Password);
  * to move to a domain mailbox later, change SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS.
  */
-const SMTP_USER = process.env.SMTP_USER;
-const SMTP_PASS = process.env.SMTP_PASS?.replace(/\s+/g, ""); // Gmail shows app passwords with spaces
-const SMTP_PORT = Number(process.env.SMTP_PORT ?? 465);
+
+/** An environment value without stray spaces or the quotes people paste into dashboards. */
+function env(name: string) {
+  return (process.env[name] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
+}
+
+const SMTP_HOST = env("SMTP_HOST") || "smtp.gmail.com";
+const SMTP_USER = env("SMTP_USER");
+const SMTP_PASS = env("SMTP_PASS").replace(/\s+/g, ""); // Gmail shows app passwords with spaces
+const SMTP_PORT = Number(env("SMTP_PORT") || 465);
 
 const transporter =
   SMTP_USER && SMTP_PASS
     ? nodemailer.createTransport({
-        host: process.env.SMTP_HOST ?? "smtp.gmail.com",
+        host: SMTP_HOST,
         port: SMTP_PORT,
         secure: SMTP_PORT === 465, // 465 = TLS from the start; 587 = STARTTLS
         auth: { user: SMTP_USER, pass: SMTP_PASS },
+        // Fail fast rather than letting the hosting platform cut the request off.
+        connectionTimeout: 8_000,
+        greetingTimeout: 8_000,
+        socketTimeout: 15_000,
       })
     : null;
 
 // Gmail always sends as the signed-in account, so the address defaults to SMTP_USER.
-const FROM = process.env.EMAIL_FROM || `"${site.name}" <${SMTP_USER ?? "no-reply@localhost"}>`;
+const FROM = env("EMAIL_FROM") || `"${site.name}" <${SMTP_USER || "no-reply@localhost"}>`;
 
+/** Addresses from a comma-separated variable; falls back to the sending mailbox so nothing is lost. */
 export function recipients(envVar: string): string[] {
-  return (process.env[envVar] ?? "")
+  const list = env(envVar)
     .split(",")
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/^(["'])(.*)\1$/, "$2").trim())
     .filter(Boolean);
+  if (list.length === 0 && SMTP_USER) {
+    console.warn(`${envVar} is not set; sending to ${SMTP_USER} instead`);
+    return [SMTP_USER];
+  }
+  return list;
+}
+
+/** A short, secret-free description of why sending failed, for logs and the mail check. */
+export function describeEmailError(err: unknown) {
+  const e = err as { code?: string; responseCode?: number; command?: string; response?: string; message?: string };
+  const hint =
+    e.code === "EAUTH"
+      ? "Login refused: SMTP_USER / SMTP_PASS on the server are wrong. For Gmail, SMTP_PASS must be a current 16-letter App Password."
+      : e.code === "ETIMEDOUT" || e.code === "ECONNECTION" || e.code === "ESOCKET"
+        ? "Could not reach the mail server: check SMTP_HOST / SMTP_PORT."
+        : e.code === "EENVELOPE"
+          ? "A recipient address was refused: check BOOKINGS_TO_EMAIL / CLINICIANS_TO_EMAIL."
+          : undefined;
+  return {
+    code: e.code,
+    responseCode: e.responseCode,
+    command: e.command,
+    response: (e.response ?? e.message ?? String(err)).slice(0, 300),
+    hint,
+  };
 }
 
 export async function sendEmail(opts: {
@@ -48,14 +85,40 @@ export async function sendEmail(opts: {
   }
   // Never silently drop a booking because the recipient list is missing.
   if (opts.to.length === 0) throw new Error(`No recipients configured for "${opts.subject}"`);
-  await transporter.sendMail({
-    from: FROM,
-    to: opts.to,
-    subject: opts.subject,
-    html: opts.html,
-    replyTo: opts.replyTo,
-    attachments: opts.attachments,
-  });
+  try {
+    await transporter.sendMail({
+      from: FROM,
+      to: opts.to,
+      subject: opts.subject,
+      html: opts.html,
+      replyTo: opts.replyTo,
+      attachments: opts.attachments,
+    });
+  } catch (err) {
+    console.error(`Email "${opts.subject}" failed:`, JSON.stringify(describeEmailError(err)));
+    throw err;
+  }
+}
+
+/** Which mail settings the server can see (never their values) and whether Gmail accepts the login. */
+export async function checkEmail() {
+  const settings = {
+    SMTP_HOST,
+    SMTP_PORT,
+    SMTP_USER: SMTP_USER ? `${SMTP_USER.slice(0, 2)}…@${SMTP_USER.split("@")[1] ?? "?"}` : "MISSING",
+    SMTP_PASS: SMTP_PASS ? `set, ${SMTP_PASS.length} characters` : "MISSING",
+    EMAIL_FROM: env("EMAIL_FROM") ? "set" : "not set (uses SMTP_USER)",
+    BOOKINGS_TO_EMAIL: `${env("BOOKINGS_TO_EMAIL").split(",").filter((s) => s.trim()).length} address(es)`,
+    CLINICIANS_TO_EMAIL: `${env("CLINICIANS_TO_EMAIL").split(",").filter((s) => s.trim()).length} address(es)`,
+  };
+  if (!transporter) return { ok: false, settings, error: { hint: "SMTP_USER or SMTP_PASS is not set on the server." } };
+  const started = Date.now();
+  try {
+    await transporter.verify();
+    return { ok: true, settings, loginMs: Date.now() - started };
+  } catch (err) {
+    return { ok: false, settings, loginMs: Date.now() - started, error: describeEmailError(err) };
+  }
 }
 
 /** Optional: forward submissions to a webhook (e.g. Google Sheets via Apps Script). */
@@ -67,6 +130,7 @@ export async function postWebhook(kind: string, payload: Record<string, unknown>
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ kind, submittedAt: new Date().toISOString(), ...payload }),
+      signal: AbortSignal.timeout(5_000),
     });
   } catch (err) {
     console.error("Webhook failed", err);

@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Netlify CLI AI-agent skills (local tooling, not part of the site)
 .agents/
+
+# live keys kept locally for testing (never commit)
+env.local

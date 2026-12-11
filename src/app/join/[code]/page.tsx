@@ -71,7 +71,7 @@ export default async function ClinicianNetworkPage({ params }: PageProps<"/join/
             <div className="mb-16 border-l-2 border-brand bg-white/60 px-6 py-5">
               <p className="eyebrow text-brand-deep">How payment works</p>
               <p className="mt-3 max-w-3xl leading-relaxed text-ink/75">
-                Patients pay SwissVision directly and never pay the visiting clinician. Your fees are paid to you by
+                Patients pay only into SwissVision designated accounts. Your fees are paid to you by
                 SwissVision. Clinicians must not request or accept cash or transfers from patients.
               </p>
             </div>

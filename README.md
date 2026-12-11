@@ -55,7 +55,15 @@ Things to know about Gmail:
 - Gmail allows about 500 emails a day. Each booking sends 2.
 - **Moving to a domain mailbox later** (Zoho, Google Workspace, etc.): change `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASS`. No code changes are needed. Port 465 uses TLS; 587 uses STARTTLS.
 
-If SMTP is configured but a recipient list is empty, or Gmail rejects the login, the visitor sees an error and can try again. Bookings are never silently lost.
+If a recipient list is empty, emails go to `SMTP_USER` instead. If Gmail rejects the login, the visitor sees an error and can try again. Bookings are never silently lost.
+
+**Checking email on the live site.** This logs in to Gmail with the server's settings and sends nothing. It shows which mail settings are present (never their values) and, if the login fails, Gmail's reason:
+
+```sh
+curl -X POST -H "x-check-key: <CLINICIAN_INVITE_CODE>" https://swissvision.netlify.app/api/mail-check
+```
+
+After changing environment variables on Netlify, redeploy: running functions keep the old values until then.
 
 ## Editing content
 - **Phone numbers, addresses, email, WhatsApp number, services, time windows:** `src/lib/site.ts`

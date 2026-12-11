@@ -25,7 +25,7 @@ export const citiesText = `${site.cities.slice(0, -1).join(", ")} and ${site.cit
  */
 export const payment = {
   accountName: "SwissVision Eye Clinic",
-  short: "Payment is made only to SwissVision, never to the visiting clinician.",
+  short: "Payment is made only to SwissVision designated accounts.",
   howToPay: "All payments should be made through our official clinic account.",
   howNotToPay: "Any payment through an individual will not be acknowledged.",
 };
@@ -37,6 +37,8 @@ export type Branch = {
   address: string;
   phone: string;
   tel: string;
+  /** Extra numbers, shown in the footer only. */
+  morePhones?: { phone: string; tel: string }[];
 };
 
 export const branches: Branch[] = [
@@ -46,6 +48,7 @@ export const branches: Branch[] = [
     address: "Tyto Pagoda Mall, 31b Admiralty Way, opp. Brasas Place, Lekki, Lagos",
     phone: "0707 974 0000",
     tel: "+2347079740000",
+    morePhones: [{ phone: "0913 844 8777", tel: "+2349138448777" }],
   },
   {
     name: "SwissGlasses Abuja",
@@ -53,6 +56,7 @@ export const branches: Branch[] = [
     address: "3rd Floor, Hmedix Complex, 95 Yakubu Gowon Crescent, Asokoro (beside EcoBank), Abuja",
     phone: "0707 974 0000",
     tel: "+2347079740000",
+    morePhones: [{ phone: "0809 114 4359", tel: "+2348091144359" }],
   },
   {
     // TODO: add the Port Harcourt address when the client provides it.

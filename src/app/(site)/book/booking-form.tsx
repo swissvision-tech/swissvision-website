@@ -269,8 +269,8 @@ export function BookingForm() {
           I consent to SwissVision contacting me regarding my appointment.
         </Consent>
         <Consent name="ackPayment" defaultChecked={v.ackPayment === "on"} error={e.ackPayment}>
-          I understand that payment is made only to SwissVision through the official details sent by the team, and
-          not to the visiting clinician.
+          I understand that payment is made only to SwissVision designated accounts, using the official details sent
+          by the team.
         </Consent>
         <p className="text-xs leading-relaxed text-ink/45">
           Your information is used only to arrange and provide your care. See our{" "}

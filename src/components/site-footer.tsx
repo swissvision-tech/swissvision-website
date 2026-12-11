@@ -42,9 +42,13 @@ export function SiteFooter() {
                 {b.address || "Home and office visits by appointment."}
               </p>
               {b.phone && (
-                <a href={`tel:${b.tel}`} className="mt-3 inline-block text-sm text-ivory/85 hover:text-ivory">
-                  {b.phone}
-                </a>
+                <div className="mt-3 flex flex-col items-start gap-1">
+                  {[b, ...(b.morePhones ?? [])].map((p) => (
+                    <a key={p.tel} href={`tel:${p.tel}`} className="text-sm text-ivory/85 hover:text-ivory">
+                      {p.phone}
+                    </a>
+                  ))}
+                </div>
               )}
             </div>
           ))}

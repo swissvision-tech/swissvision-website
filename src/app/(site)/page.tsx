@@ -270,8 +270,8 @@ function Locations() {
       <div className="container-lux">
         <SectionHeading eyebrow="Where we are" title={`${citiesText}.`} />
         <p className="mt-6 max-w-xl leading-relaxed text-ink/65">
-          Home and office visits are run from our locations below. Where a branch address is listed, you are
-          always welcome to visit in person.
+          You can shop your eyewear in person at our various locations below. Home and office eye care visits are
+          available across all three cities, by appointment.
         </p>
         <div className="mt-14 grid gap-px bg-ink/10 md:grid-cols-3">
           {branches.map((b) => (
